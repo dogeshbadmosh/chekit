@@ -1,0 +1,394 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2ae25c67-1672-4e3a-867b-2519feee5f87",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1HAWZ3BArLBSZlVx3kAzZHolrFKpjYERvNN4DoYrq9rQ",
+          "mode": "list",
+          "cachedResultName": "simpleMail",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HAWZ3BArLBSZlVx3kAzZHolrFKpjYERvNN4DoYrq9rQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HAWZ3BArLBSZlVx3kAzZHolrFKpjYERvNN4DoYrq9rQ/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "e070dbc0-cb30-4481-a443-601bffc5bd9e",
+      "name": "s",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -144,
+        48
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CYYrKWaL5GAELIZt",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Sent",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ecb654cf-a473-44b5-a04d-a6296e3aa34a",
+      "name": "skp al snt",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        80,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a8b8f52a-433a-4e95-8eb9-71226c32e4dc",
+      "name": "Lp Ovr Itms",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        304,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are writing a personalised email for one recipient.\n\nRecipient name: {{ $json.Name }}\nCompany: {{ $json.Company }}\nRequirements / what the email must say: {{ $json.Requirements }}\n\nWrite a short, professional, friendly email (under 150 words) that fulfils the requirements. Do not invent facts that are not in the requirements. Sign off as: YOUR NAME.\n\nReturn ONLY valid JSON with no markdown and no code fences, in exactly this shape:\n{\"subject\": \"...\", \"body\": \"...\"}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You write clear, polite, human-sounding emails. You always answer with raw JSON only."
+            }
+          ]
+        }
+      },
+      "id": "7e8d65c8-4bd4-47d7-8963-4e750208fdc4",
+      "name": "Wte  II)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        544,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "c2c35b94-a57d-4755-ad07-25791029f2a3",
+      "name": "mil",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        64
+      ],
+      "webhookId": "2f448262-0318-4ffa-a4d0-438fdbb070cb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "UtZeGLGbxWmC0V1V",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1HAWZ3BArLBSZlVx3kAzZHolrFKpjYERvNN4DoYrq9rQ",
+          "mode": "list",
+          "cachedResultName": "simpleMail",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HAWZ3BArLBSZlVx3kAzZHolrFKpjYERvNN4DoYrq9rQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HAWZ3BArLBSZlVx3kAzZHolrFKpjYERvNN4DoYrq9rQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "={{ $('s').item.json.Status }}",
+            "Company": "={{ $('s').item.json.Company }}",
+            "Requirements": "={{ $('s').item.json.Requirements }}",
+            "Name": "={{ $('s').item.json.Name }}",
+            "Email": "={{ $('s').item.json.Email }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Requirements",
+              "displayName": "Requirements",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "505d5e3e-38c4-4b67-89d5-f7c19139c2ad",
+      "name": "mrk snet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1344,
+        64
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CYYrKWaL5GAELIZt",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 45
+      },
+      "id": "294c8974-c707-46ea-8c4c-fc2a6ffc84dd",
+      "name": "W8",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1552,
+        64
+      ],
+      "webhookId": "ai-email-sender-wait"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw = $input.item.json.text || '';\nconst clean = raw.replace(/```json|```/g, '').trim();\n\nlet parsed;\ntry {\n  parsed = JSON.parse(clean);\n} catch (e) {\n  throw new Error('AI did not return valid JSON: ' + raw);\n}\n\nconst row = $('Lp Ovr Itms').item.json;\n\nreturn {\n  json: {\n    email: row.Email,\n    subject: parsed.subject,\n    body: parsed.body\n  }\n};"
+      },
+      "id": "d2012fbe-58af-48cc-9836-459754a2f568",
+      "name": "Ps IA otpt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        64
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "s": {
+      "main": [
+        [
+          {
+            "node": "skp al snt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "skp al snt": {
+      "main": [
+        [
+          {
+            "node": "Lp Ovr Itms",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lp Ovr Itms": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wte  II)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wte  II)": {
+      "main": [
+        [
+          {
+            "node": "Ps IA otpt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mil": {
+      "main": [
+        [
+          {
+            "node": "mrk snet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mrk snet": {
+      "main": [
+        [
+          {
+            "node": "W8",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "W8": {
+      "main": [
+        [
+          {
+            "node": "Lp Ovr Itms",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ps IA otpt": {
+      "main": [
+        [
+          {
+            "node": "mil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e5ce97c0797b113bc3202193e16f769cfe06b562140c8dff2b577a1320a25801"
+  }
+}
